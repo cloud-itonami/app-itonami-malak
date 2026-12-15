@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-malak
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.malakthreatintel.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-malak")
+  (:iri-base "https://itonami.cloud/ns/malak-threat-intel#")
+
+  (class :malak-threat-intel/Malaknote
+    (:extends [:kotoba/Resource])
+    (:implements [:malak-threat-intel/DomainGovernedArtifact])
+    (:primary-key :malak-threat-intel/entityId)
+    (:required [:malak-threat-intel/entityId :malak-threat-intel/title :malak-threat-intel/classification :malak-threat-intel/publishedAt :malak-threat-intel/isPublic :malak-threat-intel/sourceCount])
+    (:invariant "A Malaknote must have classification PUBLIC and isPublic true before publication; no sensitive sources may be disclosed.")
+    (:meaning "governs the lifecycle of a public disclosure document from draft to published state"))
+
+  (class :malak-threat-intel/ThreatActor
+    (:extends [:kotoba/Resource])
+    (:implements [:malak-threat-intel/DomainGovernedArtifact])
+    (:primary-key :malak-threat-intel/entityId)
+    (:required [:malak-threat-intel/entityId :malak-threat-intel/alias :malak-threat-intel/riskScore :malak-threat-intel/firstObservedAt :malak-threat-intel/isActive])
+    (:invariant "A ThreatActor must have at least one associated OsintSource before a Malaknote can be generated.")
+    (:meaning "encapsulates the structured intelligence profile of a cybercriminal entity"))
+
+  (class :malak-threat-intel/OsintSource
+    (:extends [:kotoba/Resource])
+    (:implements [:malak-threat-intel/DomainGovernedArtifact])
+    (:primary-key :malak-threat-intel/entityId)
+    (:required [:malak-threat-intel/entityId :malak-threat-intel/sourceUrl :malak-threat-intel/sourceType :malak-threat-intel/retrievedAt :malak-threat-intel/isVerified])
+    (:invariant "An EdgeRefusalGate must be isActive true to enforce; inactive gates must not block requests.")
+    (:meaning "enforces access control boundaries at the Cloudflare Worker facade layer"))
+
+  (class :malak-threat-intel/EdgeRefusalGate
+    (:extends [:kotoba/Resource])
+    (:implements [:malak-threat-intel/DomainGovernedArtifact])
+    (:primary-key :malak-threat-intel/entityId)
+    (:required [:malak-threat-intel/entityId :malak-threat-intel/gateName :malak-threat-intel/isActive :malak-threat-intel/refusalCount :malak-threat-intel/lastTriggeredAt])
+    (:invariant "An InferenceLoop must have iterationCount >= 0 and confidence in range [0.0, 1.0].")
+    (:meaning "drives iterative hypothesis testing in the active inference investigation loop"))
+
+  (class :malak-threat-intel/InferenceLoop
+    (:extends [:kotoba/Resource])
+    (:implements [:malak-threat-intel/DomainGovernedArtifact])
+    (:primary-key :malak-threat-intel/entityId)
+    (:required [:malak-threat-intel/entityId :malak-threat-intel/hypothesis :malak-threat-intel/iterationCount :malak-threat-intel/confidence :malak-threat-intel/startedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An active inference investigation cycle that iteratively refines threat actor profiles through hypothesis testing."))
+
+  (relation :malak-threat-intel/malaknoteProfilesActor
+    (:from :malak-threat-intel/Malaknote)
+    (:to :malak-threat-intel/ThreatActor)
+    (:foreign-key :malak-threat-intel/entityId))
+
+  (relation :malak-threat-intel/malaknoteCitesSource
+    (:from :malak-threat-intel/Malaknote)
+    (:to :malak-threat-intel/OsintSource)
+    (:foreign-key :malak-threat-intel/entityId))
+
+  (relation :malak-threat-intel/inferenceLoopInvestigatesActor
+    (:from :malak-threat-intel/InferenceLoop)
+    (:to :malak-threat-intel/ThreatActor)
+    (:foreign-key :malak-threat-intel/entityId))
+
+  (relation :malak-threat-intel/edgeGateGuardsMalaknote
+    (:from :malak-threat-intel/EdgeRefusalGate)
+    (:to :malak-threat-intel/Malaknote)
+    (:foreign-key :malak-threat-intel/entityId))
+
+  (relation :malak-threat-intel/osintSourceFeedsInference
+    (:from :malak-threat-intel/OsintSource)
+    (:to :malak-threat-intel/InferenceLoop)
+    (:foreign-key :malak-threat-intel/entityId))
+
+  (action :malak-threat-intel/publish-malaknote
+    (:target :malak-threat-intel/Malaknote)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a completed malaknote to the public GitHub repository as structured markdown."))
+
+  (action :malak-threat-intel/update-threat-actor-risk
+    (:target :malak-threat-intel/ThreatActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculates and updates the risk score for a threat actor based on new intelligence."))
+
+  (action :malak-threat-intel/verify-osint-source
+    (:target :malak-threat-intel/OsintSource)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an OSINT source as independently verified after cross-referencing."))
+
+  (action :malak-threat-intel/activate-edge-refusal-gate
+    (:target :malak-threat-intel/EdgeRefusalGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a Cloudflare Worker edge refusal gate to enforce access policies."))
+
+  (action :malak-threat-intel/advance-inference-loop
+    (:target :malak-threat-intel/InferenceLoop)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the next iteration of the active inference investigation cycle."))
+
+)
