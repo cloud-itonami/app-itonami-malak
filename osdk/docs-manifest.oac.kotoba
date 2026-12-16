@@ -1,0 +1,54 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-malak
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.malakthreatintel.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-malak")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 7)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 13851)
+    (:md/sha256 "709030bff6577c60c03b31c12c6dd7bbcb089dab63f2959f18d338ae79282680"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2852)
+    (:md/sha256 "aa92a089bd909c9deaf9027db7cea3dabef16b46b947edcae09dd9e97df17633"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 690)
+    (:md/sha256 "280dcf0c2ce0aac8c0e6e7b51b829bead757337a615cc2d509d531e1c7b215a8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/malak-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 878)
+    (:md/sha256 "eb6beb7c903f6e410ddb7c8300e1500c2778c4f9db166b4948e2a4348ca7d959"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/260506-active-inference-investigation-loop.md")
+    (:md/role :doc)
+    (:md/bytes 5052)
+    (:md/sha256 "d8657771217a72f1faaa9afd6baa6b1c6fb2c3b1cee073b696fcaec204bd6792"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/260507-inbound-trap-mail-runbook.md")
+    (:md/role :doc)
+    (:md/bytes 2300)
+    (:md/sha256 "c3744887113b55963ff8ac37237142d14c41ad786d0a2f5b12d52cbf2091b5f6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 11627)
+    (:md/sha256 "8a14999f5850c3cb7bff6be1d49186edc49900482c7d542461685e20c164551b"))
+
+)

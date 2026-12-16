@@ -17,23 +17,32 @@ import type {
 
 export namespace EdgeRefusalGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'gateName'
+    | 'gateId'
+    | 'gateType'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isEnforced'
     | 'lastTriggeredAt'
+    | 'ontologyVerificationState'
     | 'refusalCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly refusalGates: Malaknote.ObjectSet;
+    readonly gateGuardsAction: Malaknote.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,21 +58,21 @@ export namespace EdgeRefusalGate {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GateName'
+     *   display name: 'GateId'
      */
-    readonly gateName: $PropType['string'] | undefined;
+    readonly gateId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'GateType'
+     */
+    readonly gateType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +82,9 @@ export namespace EdgeRefusalGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsEnforced'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isEnforced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +94,21 @@ export namespace EdgeRefusalGate {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RefusalCount'
      */
     readonly refusalCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +142,16 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EdgeRefusalGate';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'gateId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EdgeRefusalGate.ObjectSet;
     props: EdgeRefusalGate.Props;
     linksType: EdgeRefusalGate.Links;
     strictProps: EdgeRefusalGate.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'gateId';
     apiName: 'EdgeRefusalGate';
-    description: 'A Cloudflare Worker edge function that enforces access control and refusal policies on the Malak platform facade.';
+    description: 'A governance gate at the edge tier that enforces egress and execution policies before actions proceed.';
     displayName: 'Edge Refusal Gate';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      refusalGates: $ObjectMetadata.Link<Malaknote, true>;
+      gateGuardsAction: $ObjectMetadata.Link<Malaknote, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'gateId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,21 +193,21 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateName'
+       *   display name: 'GateId'
        */
-      gateName: $PropertyDef<'string', 'nullable', 'single'>;
+      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GateType'
+       */
+      gateType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +217,9 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsEnforced'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +229,21 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RefusalCount'
        */
       refusalCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface EdgeRefusalGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.EdgeRefusalGate';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'gateId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const EdgeRefusalGate = {
   type: 'object',
   apiName: 'EdgeRefusalGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'gateId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EdgeRefusalGate',

@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceInferenceLoop {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidence: {
-      displayName: 'Confidence';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
+    };
+    componentId: {
+      displayName: 'ComponentId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,12 +35,6 @@ export namespace advanceInferenceLoop {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,11 +47,11 @@ export namespace advanceInferenceLoop {
       nullable: false;
       type: 'string';
     };
-    hypothesis: {
-      displayName: 'Hypothesis';
+    isAutomated: {
+      displayName: 'IsAutomated';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
     iterationCount: {
       displayName: 'IterationCount';
@@ -59,11 +59,35 @@ export namespace advanceInferenceLoop {
       nullable: false;
       type: 'integer';
     };
+    loopId: {
+      displayName: 'LoopId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +104,34 @@ export namespace advanceInferenceLoop {
   };
 
   /**
-   * Executes the next iteration of the active inference investigation cycle.
+   * Advances the inference loop to the next iteration, incorporating new evidence findings.
    */
   export interface Params {
-    readonly confidence: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly componentId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hypothesis: ActionParam.PrimitiveType<'string'>;
+    readonly isAutomated?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly iterationCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly loopId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace advanceInferenceLoop {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the next iteration of the active inference investigation cycle.
+     * Advances the inference loop to the next iteration, incorporating new evidence findings.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceInferenceLoop.Params,
@@ -124,28 +156,32 @@ export namespace advanceInferenceLoop {
 }
 
 /**
- * Executes the next iteration of the active inference investigation cycle.
+ * Advances the inference loop to the next iteration, incorporating new evidence findings.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} confidence
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [componentId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hypothesis
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAutomated]
  * @param {ActionParam.PrimitiveType<"integer">} iterationCount
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} loopId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceInferenceLoop extends ActionDefinition<advanceInferenceLoop.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceInferenceLoop';
-    description: 'Executes the next iteration of the active inference investigation cycle.';
+    description: 'Advances the inference loop to the next iteration, incorporating new evidence findings.';
     displayName: 'Advance Inference Loop';
     modifiedEntities: {
       InferenceLoop: {
