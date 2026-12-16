@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ThreatActor } from './ThreatActor.js';
-import type { OsintSource } from './OsintSource.js';
+import type { MalakComponent } from './MalakComponent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +18,40 @@ import type {
 
 export namespace InferenceLoop {
   export type PropertyKeys =
-    | 'confidence'
+    | 'canonicalTargetId'
+    | 'componentId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hypothesis'
+    | 'isAutomated'
     | 'iterationCount'
+    | 'loopId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly feedingInference: $SingleLinkAccessor<OsintSource>;
-    readonly inferenceLoops: ThreatActor.ObjectSet;
+    readonly hostedLoop: $SingleLinkAccessor<MalakComponent>;
+    readonly loopInvestigates: ThreatActor.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Confidence'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidence: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComponentId'
+     */
+    readonly componentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +67,6 @@ export namespace InferenceLoop {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,9 +79,9 @@ export namespace InferenceLoop {
     /**
      *   property status: active
      *
-     *   display name: 'Hypothesis'
+     *   display name: 'IsAutomated'
      */
-    readonly hypothesis: $PropType['string'] | undefined;
+    readonly isAutomated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +91,33 @@ export namespace InferenceLoop {
     /**
      *   property status: active
      *
+     *   display name: 'LoopId'
+     */
+    readonly loopId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,16 +151,16 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'InferenceLoop';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'loopId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: InferenceLoop.ObjectSet;
     props: InferenceLoop.Props;
     linksType: InferenceLoop.Links;
     strictProps: InferenceLoop.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'loopId';
     apiName: 'InferenceLoop';
-    description: 'An active inference investigation cycle that iteratively refines threat actor profiles through hypothesis testing.';
+    description: 'An active inference investigation cycle that iterates over evidence to refine threat actor profiles.';
     displayName: 'Inference Loop';
     icon: {
       type: 'blueprint';
@@ -141,25 +169,31 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      feedingInference: $ObjectMetadata.Link<OsintSource, false>;
-      inferenceLoops: $ObjectMetadata.Link<ThreatActor, true>;
+      hostedLoop: $ObjectMetadata.Link<MalakComponent, false>;
+      loopInvestigates: $ObjectMetadata.Link<ThreatActor, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'loopId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Confidence'
+       *   display name: 'CanonicalTargetId'
        */
-      confidence: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComponentId'
+       */
+      componentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +209,6 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,9 +221,9 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Hypothesis'
+       *   display name: 'IsAutomated'
        */
-      hypothesis: $PropertyDef<'string', 'nullable', 'single'>;
+      isAutomated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +233,33 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LoopId'
+       */
+      loopId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +275,7 @@ export interface InferenceLoop extends $ObjectTypeDefinition {
     };
     rid: 'ri.InferenceLoop';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'loopId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +285,7 @@ export const InferenceLoop = {
   type: 'object',
   apiName: 'InferenceLoop',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'loopId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.InferenceLoop',

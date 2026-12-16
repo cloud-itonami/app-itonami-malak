@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,84 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-malak under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objMalaknote = defineObject({
-  apiName: "Malaknote",
-  displayName: "Malaknote",
-  pluralDisplayName: "Malaknotes",
-  description: "A public disclosure document produced from OSINT analysis of a cybercriminal threat actor, published as structured markdown.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    title: str(),
-    classification: str(),
-    publishedAt: ts(),
-    isPublic: bool(),
-    sourceCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objThreatActor = defineObject({
   apiName: "ThreatActor",
   displayName: "Threat Actor",
   pluralDisplayName: "Threat Actors",
-  description: "A cybercriminal entity or group profiled through open-source intelligence analysis.",
+  description: "A cybercriminal entity tracked by the malak platform, with risk scoring and attribution metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,12 +136,46 @@ export const objThreatActor = defineObject({
     entityId: str(),
     alias: str(),
     riskScore: dbl(),
-    firstObservedAt: ts(),
+    attributionConfidence: dbl(),
+    firstSeen: ts(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    loopId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMalaknote = defineObject({
+  apiName: "Malaknote",
+  displayName: "Malaknote",
+  pluralDisplayName: "Malaknotes",
+  description: "A public disclosure document produced from OSINT analysis of a threat actor, published to GitHub as structured markdown.",
+  primaryKeyPropertyApiName: "noteId",
+  titlePropertyApiName: "noteId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    noteId: str(),
+    title: str(),
+    publishedAt: ts(),
+    isPublished: bool(),
+    wordCount: int(),
+    entityId: str(),
+    sourceId: str(),
+    gateId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,43 +185,23 @@ export const objOsintSource = defineObject({
   apiName: "OsintSource",
   displayName: "OSINT Source",
   pluralDisplayName: "OSINT Sources",
-  description: "An open-source intelligence source used in the analysis pipeline to build threat actor profiles.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "An open-source intelligence source verified and tracked for reliability and provenance.",
+  primaryKeyPropertyApiName: "sourceId",
+  titlePropertyApiName: "sourceId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    sourceId: str(),
     sourceUrl: str(),
-    sourceType: str(),
-    retrievedAt: ts(),
+    reliabilityRating: dbl(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEdgeRefusalGate = defineObject({
-  apiName: "EdgeRefusalGate",
-  displayName: "Edge Refusal Gate",
-  pluralDisplayName: "Edge Refusal Gates",
-  description: "A Cloudflare Worker edge function that enforces access control and refusal policies on the Malak platform facade.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gateName: str(),
-    isActive: bool(),
-    refusalCount: int(),
-    lastTriggeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastChecked: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,61 +211,117 @@ export const objInferenceLoop = defineObject({
   apiName: "InferenceLoop",
   displayName: "Inference Loop",
   pluralDisplayName: "Inference Loops",
-  description: "An active inference investigation cycle that iteratively refines threat actor profiles through hypothesis testing.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "An active inference investigation cycle that iterates over evidence to refine threat actor profiles.",
+  primaryKeyPropertyApiName: "loopId",
+  titlePropertyApiName: "loopId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    hypothesis: str(),
+    loopId: str(),
     iterationCount: int(),
-    confidence: dbl(),
+    status: str(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isAutomated: bool(),
+    componentId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkMalaknoteProfilesActor = defineLink({
-  apiName: "malaknoteProfilesActor",
+export const objEdgeRefusalGate = defineObject({
+  apiName: "EdgeRefusalGate",
+  displayName: "Edge Refusal Gate",
+  pluralDisplayName: "Edge Refusal Gates",
+  description: "A governance gate at the edge tier that enforces egress and execution policies before actions proceed.",
+  primaryKeyPropertyApiName: "gateId",
+  titlePropertyApiName: "gateId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    gateId: str(),
+    gateType: str(),
+    isEnforced: bool(),
+    lastTriggeredAt: ts(),
+    refusalCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMalakComponent = defineObject({
+  apiName: "MalakComponent",
+  displayName: "Malak Component",
+  pluralDisplayName: "Malak Components",
+  description: "A deployable software component (WASM module, MCP component, or SvelteKit app) within the malak platform.",
+  primaryKeyPropertyApiName: "componentId",
+  titlePropertyApiName: "componentId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    componentId: str(),
+    componentName: str(),
+    buildStatus: str(),
+    lastBuiltAt: ts(),
+    isDeployed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorMalaknotes = defineLink({
+  apiName: "actorMalaknotes",
   one: {
-    object: objMalaknote,
+    object: objThreatActor,
     metadata: {
-      apiName: "malaknotes",
-      displayName: "malaknotes",
-      pluralDisplayName: "malaknotes",
+      apiName: "actorMalaknotes",
+      displayName: "actorMalaknotes",
+      pluralDisplayName: "actorMalaknotes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objThreatActor,
+    object: objMalaknote,
     metadata: {
-      apiName: "profiledActor",
-      displayName: "profiledActor",
-      pluralDisplayName: "profiledActor",
+      apiName: "subjectActor",
+      displayName: "subjectActor",
+      pluralDisplayName: "subjectActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMalaknoteCitesSource = defineLink({
-  apiName: "malaknoteCitesSource",
+export const linkSourceEvidence = defineLink({
+  apiName: "sourceEvidence",
   one: {
-    object: objMalaknote,
+    object: objOsintSource,
     metadata: {
-      apiName: "malaknotesViaMalaknoteCitesSource",
-      displayName: "malaknotesViaMalaknoteCitesSource",
-      pluralDisplayName: "malaknotesViaMalaknoteCitesSource",
+      apiName: "sourceEvidence",
+      displayName: "sourceEvidence",
+      pluralDisplayName: "sourceEvidence",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOsintSource,
+    object: objMalaknote,
     metadata: {
       apiName: "citedSource",
       displayName: "citedSource",
@@ -239,17 +329,17 @@ export const linkMalaknoteCitesSource = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "sourceId",
 });
 
-export const linkInferenceLoopInvestigatesActor = defineLink({
-  apiName: "inferenceLoopInvestigatesActor",
+export const linkLoopInvestigates = defineLink({
+  apiName: "loopInvestigates",
   one: {
     object: objInferenceLoop,
     metadata: {
-      apiName: "inferenceLoops",
-      displayName: "inferenceLoops",
-      pluralDisplayName: "inferenceLoops",
+      apiName: "loopInvestigates",
+      displayName: "loopInvestigates",
+      pluralDisplayName: "loopInvestigates",
       visibility: "NORMAL",
     },
   },
@@ -262,66 +352,112 @@ export const linkInferenceLoopInvestigatesActor = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "loopId",
 });
 
-export const linkEdgeGateGuardsMalaknote = defineLink({
-  apiName: "edgeGateGuardsMalaknote",
+export const linkGateGuardsAction = defineLink({
+  apiName: "gateGuardsAction",
   one: {
     object: objEdgeRefusalGate,
     metadata: {
-      apiName: "refusalGates",
-      displayName: "refusalGates",
-      pluralDisplayName: "refusalGates",
+      apiName: "gateGuardsAction",
+      displayName: "gateGuardsAction",
+      pluralDisplayName: "gateGuardsAction",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMalaknote,
     metadata: {
-      apiName: "guardedMalaknote",
-      displayName: "guardedMalaknote",
-      pluralDisplayName: "guardedMalaknote",
+      apiName: "guardedArtifact",
+      displayName: "guardedArtifact",
+      pluralDisplayName: "guardedArtifact",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "gateId",
 });
 
-export const linkOsintSourceFeedsInference = defineLink({
-  apiName: "osintSourceFeedsInference",
+export const linkComponentHostsLoop = defineLink({
+  apiName: "componentHostsLoop",
   one: {
-    object: objOsintSource,
+    object: objMalakComponent,
     metadata: {
-      apiName: "osintSources",
-      displayName: "osintSources",
-      pluralDisplayName: "osintSources",
+      apiName: "componentHostsLoop",
+      displayName: "componentHostsLoop",
+      pluralDisplayName: "componentHostsLoop",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objInferenceLoop,
     metadata: {
-      apiName: "feedingInference",
-      displayName: "feedingInference",
-      pluralDisplayName: "feedingInference",
+      apiName: "hostedLoop",
+      displayName: "hostedLoop",
+      pluralDisplayName: "hostedLoop",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "componentId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "malakThreatIntelToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "malakThreatIntelGovernedRecords",
+      displayName: "malakThreatIntelGovernedRecords",
+      pluralDisplayName: "malakThreatIntelGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objThreatActor,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "malakThreatIntelToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "malakThreatIntelDomainItems",
+      displayName: "malakThreatIntelDomainItems",
+      pluralDisplayName: "malakThreatIntelDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objThreatActor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishMalaknote = defineCreateObjectAction({
   objectType: objMalaknote,
   apiName: "publish-malaknote",
   displayName: "Publish Malaknote",
-  description: "Publishes a completed malaknote to the public GitHub repository as structured markdown.",
+  description: "Publishes a validated malaknote to the public GitHub repository as structured markdown.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    noteId: reqStr(),
     title: reqStr(),
-    classification: reqStr(),
     publishedAt: reqTs(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -333,14 +469,14 @@ export const actionPublishMalaknote = defineCreateObjectAction({
 export const actionUpdateThreatActorRisk = defineCreateObjectAction({
   objectType: objThreatActor,
   apiName: "update-threat-actor-risk",
-  displayName: "Update Threat Actor Risk Score",
-  description: "Recalculates and updates the risk score for a threat actor based on new intelligence.",
+  displayName: "Update Threat Actor Risk",
+  description: "Recalculates and updates the composite risk score for a threat actor based on latest evidence.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     alias: reqStr(),
     riskScore: reqDbl(),
-    firstObservedAt: reqTs(),
+    attributionConfidence: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -353,32 +489,13 @@ export const actionVerifyOsintSource = defineCreateObjectAction({
   objectType: objOsintSource,
   apiName: "verify-osint-source",
   displayName: "Verify OSINT Source",
-  description: "Marks an OSINT source as independently verified after cross-referencing.",
+  description: "Runs verification checks on an OSINT source and updates its reliability rating.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    sourceId: reqStr(),
     sourceUrl: reqStr(),
-    sourceType: reqStr(),
-    retrievedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateEdgeRefusalGate = defineCreateObjectAction({
-  objectType: objEdgeRefusalGate,
-  apiName: "activate-edge-refusal-gate",
-  displayName: "Activate Edge Refusal Gate",
-  description: "Enables a Cloudflare Worker edge refusal gate to enforce access policies.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    gateName: reqStr(),
-    isActive: reqBool(),
-    refusalCount: reqInt(),
+    reliabilityRating: reqDbl(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -391,13 +508,51 @@ export const actionAdvanceInferenceLoop = defineCreateObjectAction({
   objectType: objInferenceLoop,
   apiName: "advance-inference-loop",
   displayName: "Advance Inference Loop",
-  description: "Executes the next iteration of the active inference investigation cycle.",
+  description: "Advances the inference loop to the next iteration, incorporating new evidence findings.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    hypothesis: reqStr(),
+    loopId: reqStr(),
     iterationCount: reqInt(),
-    confidence: reqDbl(),
+    status: reqStr(),
+    startedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionActivateEdgeRefusalGate = defineCreateObjectAction({
+  objectType: objEdgeRefusalGate,
+  apiName: "activate-edge-refusal-gate",
+  displayName: "Activate Edge Refusal Gate",
+  description: "Activates or re-enables an edge refusal gate to enforce egress and execution policies.",
+  status: "active",
+  parameterConfiguration: {
+    gateId: reqStr(),
+    gateType: reqStr(),
+    isEnforced: reqBool(),
+    lastTriggeredAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeployMalakComponent = defineCreateObjectAction({
+  objectType: objMalakComponent,
+  apiName: "deploy-malak-component",
+  displayName: "Deploy Malak Component",
+  description: "Triggers deployment of a built malak component to its target environment.",
+  status: "active",
+  parameterConfiguration: {
+    componentId: reqStr(),
+    componentName: reqStr(),
+    buildStatus: reqStr(),
+    lastBuiltAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -19,32 +19,37 @@ import type {
 
 export namespace Malaknote {
   export type PropertyKeys =
-    | 'classification'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'gateId'
     | 'governanceStatus'
-    | 'isPublic'
+    | 'isPublished'
+    | 'noteId'
+    | 'ontologyVerificationState'
     | 'publishedAt'
-    | 'sourceCount'
+    | 'repositoryAnchorId'
+    | 'sourceId'
     | 'title'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wordCount';
 
   export interface Links {
-    readonly guardedMalaknote: $SingleLinkAccessor<EdgeRefusalGate>;
-    readonly malaknotes: ThreatActor.ObjectSet;
-    readonly malaknotesViaMalaknoteCitesSource: OsintSource.ObjectSet;
+    readonly citedSource: $SingleLinkAccessor<OsintSource>;
+    readonly guardedArtifact: $SingleLinkAccessor<EdgeRefusalGate>;
+    readonly subjectActor: $SingleLinkAccessor<ThreatActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Classification'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly classification: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,7 +67,7 @@ export namespace Malaknote {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +77,33 @@ export namespace Malaknote {
     /**
      *   property status: active
      *
+     *   display name: 'GateId'
+     */
+    readonly gateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPublic'
+     *   display name: 'IsPublished'
      */
-    readonly isPublic: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'NoteId'
+     */
+    readonly noteId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,9 +113,15 @@ export namespace Malaknote {
     /**
      *   property status: active
      *
-     *   display name: 'SourceCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceId'
+     */
+    readonly sourceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,6 +140,12 @@ export namespace Malaknote {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WordCount'
+     */
+    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,16 +167,16 @@ export interface Malaknote extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Malaknote';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'noteId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Malaknote.ObjectSet;
     props: Malaknote.Props;
     linksType: Malaknote.Links;
     strictProps: Malaknote.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'noteId';
     apiName: 'Malaknote';
-    description: 'A public disclosure document produced from OSINT analysis of a cybercriminal threat actor, published as structured markdown.';
+    description: 'A public disclosure document produced from OSINT analysis of a threat actor, published to GitHub as structured markdown.';
     displayName: 'Malaknote';
     icon: {
       type: 'blueprint';
@@ -150,26 +185,26 @@ export interface Malaknote extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      guardedMalaknote: $ObjectMetadata.Link<EdgeRefusalGate, false>;
-      malaknotes: $ObjectMetadata.Link<ThreatActor, true>;
-      malaknotesViaMalaknoteCitesSource: $ObjectMetadata.Link<OsintSource, true>;
+      citedSource: $ObjectMetadata.Link<OsintSource, false>;
+      guardedArtifact: $ObjectMetadata.Link<EdgeRefusalGate, false>;
+      subjectActor: $ObjectMetadata.Link<ThreatActor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'noteId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Classification'
+       *   display name: 'CanonicalTargetId'
        */
-      classification: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,7 +222,7 @@ export interface Malaknote extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +232,33 @@ export interface Malaknote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GateId'
+       */
+      gateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPublic'
+       *   display name: 'IsPublished'
        */
-      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'NoteId'
+       */
+      noteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +268,15 @@ export interface Malaknote extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceId'
+       */
+      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,10 +295,16 @@ export interface Malaknote extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WordCount'
+       */
+      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.Malaknote';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'noteId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +314,7 @@ export const Malaknote = {
   type: 'object',
   apiName: 'Malaknote',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'noteId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Malaknote',

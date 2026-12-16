@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Malaknote } from './Malaknote.js';
-import type { InferenceLoop } from './InferenceLoop.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,32 @@ import type {
 
 export namespace OsintSource {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'retrievedAt'
-    | 'sourceType'
+    | 'lastChecked'
+    | 'ontologyVerificationState'
+    | 'reliabilityRating'
+    | 'repositoryAnchorId'
+    | 'sourceId'
     | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly citedSource: $SingleLinkAccessor<Malaknote>;
-    readonly osintSources: InferenceLoop.ObjectSet;
+    readonly sourceEvidence: Malaknote.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,12 +55,6 @@ export namespace OsintSource {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -75,15 +76,33 @@ export namespace OsintSource {
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'LastChecked'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly lastChecked: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReliabilityRating'
+     */
+    readonly reliabilityRating: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceId'
+     */
+    readonly sourceId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -123,16 +142,16 @@ export interface OsintSource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OsintSource';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'sourceId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OsintSource.ObjectSet;
     props: OsintSource.Props;
     linksType: OsintSource.Links;
     strictProps: OsintSource.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'sourceId';
     apiName: 'OsintSource';
-    description: 'An open-source intelligence source used in the analysis pipeline to build threat actor profiles.';
+    description: 'An open-source intelligence source verified and tracked for reliability and provenance.';
     displayName: 'OSINT Source';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,24 @@ export interface OsintSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citedSource: $ObjectMetadata.Link<Malaknote, false>;
-      osintSources: $ObjectMetadata.Link<InferenceLoop, true>;
+      sourceEvidence: $ObjectMetadata.Link<Malaknote, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'sourceId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,12 +190,6 @@ export interface OsintSource extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,15 +211,33 @@ export interface OsintSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'LastChecked'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastChecked: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceType'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReliabilityRating'
+       */
+      reliabilityRating: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceId'
+       */
+      sourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +259,7 @@ export interface OsintSource extends $ObjectTypeDefinition {
     };
     rid: 'ri.OsintSource';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'sourceId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +269,7 @@ export const OsintSource = {
   type: 'object',
   apiName: 'OsintSource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'sourceId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OsintSource',

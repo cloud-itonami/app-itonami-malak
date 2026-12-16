@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Malaknote } from './Malaknote.js';
 import type { InferenceLoop } from './InferenceLoop.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,20 +21,27 @@ import type {
 export namespace ThreatActor {
   export type PropertyKeys =
     | 'alias'
+    | 'attributionConfidence'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'firstObservedAt'
+    | 'firstSeen'
     | 'governanceStatus'
     | 'isActive'
+    | 'loopId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'riskScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly actorMalaknotes: Malaknote.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly investigatedActor: $SingleLinkAccessor<InferenceLoop>;
-    readonly profiledActor: $SingleLinkAccessor<Malaknote>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -42,6 +51,18 @@ export namespace ThreatActor {
      *   display name: 'Alias'
      */
     readonly alias: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttributionConfidence'
+     */
+    readonly attributionConfidence: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +90,9 @@ export namespace ThreatActor {
     /**
      *   property status: active
      *
-     *   display name: 'FirstObservedAt'
+     *   display name: 'FirstSeen'
      */
-    readonly firstObservedAt: $PropType['timestamp'] | undefined;
+    readonly firstSeen: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -84,6 +105,24 @@ export namespace ThreatActor {
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LoopId'
+     */
+    readonly loopId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +171,7 @@ export interface ThreatActor extends $ObjectTypeDefinition {
     strictProps: ThreatActor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ThreatActor';
-    description: 'A cybercriminal entity or group profiled through open-source intelligence analysis.';
+    description: 'A cybercriminal entity tracked by the malak platform, with risk scoring and attribution metadata.';
     displayName: 'Threat Actor';
     icon: {
       type: 'blueprint';
@@ -141,14 +180,16 @@ export interface ThreatActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      actorMalaknotes: $ObjectMetadata.Link<Malaknote, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       investigatedActor: $ObjectMetadata.Link<InferenceLoop, false>;
-      profiledActor: $ObjectMetadata.Link<Malaknote, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,6 +201,18 @@ export interface ThreatActor extends $ObjectTypeDefinition {
        *   display name: 'Alias'
        */
       alias: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttributionConfidence'
+       */
+      attributionConfidence: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,9 +240,9 @@ export interface ThreatActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FirstObservedAt'
+       *   display name: 'FirstSeen'
        */
-      firstObservedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      firstSeen: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +255,24 @@ export interface ThreatActor extends $ObjectTypeDefinition {
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LoopId'
+       */
+      loopId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
