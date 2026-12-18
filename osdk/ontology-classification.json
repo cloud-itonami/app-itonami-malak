@@ -1,0 +1,20 @@
+{
+  "schema": "itonami-repo-ontology-classification.v1",
+  "repo": "cloud-itonami/app-itonami-malak",
+  "category": "product",
+  "status": "hypothesis",
+  "operation": "keep",
+  "reason": "fleet-product",
+  "deterministic": false,
+  "codebookSha256": null,
+  "codebookNodes": [],
+  "itonamiClassRefs": [],
+  "canonicalClassRef": null,
+  "governanceCore": {
+    "repo": "com-junkawasaki/west-manifest",
+    "commit": "a209aca57a39cbeaf34c75a5363b994eaca6c842",
+    "interface": "gov/DomainGovernedArtifact"
+  },
+  "recordSha256": "b3bcbd759a22a122a37781a5b30268dbc5061c1f7e9832a762ae4d13a3b50cc0",
+  "authority": "assessment-only"
+}
